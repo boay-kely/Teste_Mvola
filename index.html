@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVola Madagascar - Mobile Money | Envoyez, Recevez, Payez</title>
+    <meta name="description" content="MVola Madagascar - La solution de paiement mobile de Telma. Envoyez et recevez de l'argent, payez vos factures en toute sécurité.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!--
+    ╔══════════════════════════════════════════════════════════════╗
+    ║          📦 GUIDE DE DEPLOIEMENT GIT - MVola Site           ║
+    ╠══════════════════════════════════════════════════════════════╣
+    ║                                                              ║
+    ║  1. INITIALISER LE PROJET GIT :                              ║
+    ║     $ mkdir mvola-site && cd mvola-site                      ║
+    ║     $ git init                                               ║
+    ║     $ cp /chemin/vers/index.html .                           ║
+    ║                                                              ║
+    ║  2. CREER UN FICHIER .gitignore (optionnel) :                ║
+    ║     $ echo "*.DS_Store" > .gitignore                         ║
+    ║     $ echo "node_modules/" >> .gitignore                     ║
+    ║                                                              ║
+    ║  3. PREMIER COMMIT :                                         ║
+    ║     $ git add .                                              ║
+    ║     $ git commit -m "Initial commit - MVola site vitrine"    ║
+    ║                                                              ║
+    ║  4. CREER UN REPO SUR GITHUB :                               ║
+    ║     - Aller sur https://github.com/new                       ║
+    ║     - Nom du repo : mvola-site                               ║
+    ║     - Cliquer "Create repository"                            ║
+    ║                                                              ║
+    ║  5. POUSSER VERS GITHUB :                                    ║
+    ║     $ git remote add origin https://github.com/USER/mvola-site.git ║
+    ║     $ git branch -M main                                     ║
+    ║     $ git push -u origin main                                ║
+    ║                                                              ║
+    ║  6. DEPLOYER AVEC GITHUB PAGES :                             ║
+    ║     - Settings > Pages > Source: main > / (root) > Save      ║
+    ║     - URL : https://USER.github.io/mvola-site                ║
+    ║                                                              ║
+    ║  7. OU DEPLOYER AVEC NETLIFY :                               ║
+    ║     - Glisser le dossier sur https://app.netlify.com/drop    ║
+    ║     - OU connecter le repo GitHub pour auto-deploy           ║
+    ║                                                              ║
+    ║  8. OU DEPLOYER AVEC VERCEL :                                ║
+    ║     $ npm i -g vercel && vercel                              ║
+    ║                                                              ║
+    ║  9. MISES A JOUR :                                           ║
+    ║     $ git add .                                              ║
+    ║     $ git commit -m "Update: description"                    ║
+    ║     $ git push                                               ║
+    ║                                                              ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+
+    <style>
+        :root {
+            --mvola-orange: #FF6B00;
+            --mvola-dark-orange: #E05500;
+            --mvola-yellow: #FFB800;
+            --mvola-red: #D32F2F;
+            --mvola-green: #2E7D32;
+            --mvola-dark: #1A1A2E;
+            --mvola-light: #FFF8F0;
+            --mvola-gradient: linear-gradient(135deg, #FF6B00, #FFB800);
+            --mvola-gradient-dark: linear-gradient(135deg, #E05500, #FF6B00);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; overflow-x: hidden; background: #fff; }
+
+        /* ========================================
+           WELCOME / SPLASH SCREEN
+        ======================================== */
+        #welcomeScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100000;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1A1A2E 30%, #0F3460 60%, #1a0a2e 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden; transition: all 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        #welcomeScreen.hide-welcome {
+            clip-path: circle(0% at 50% 50%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Animated background grid */
+        .welcome-grid {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(255,107,0,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,107,0,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        /* Animated orbs */
+        .welcome-orb {
+            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+        .welcome-orb:nth-child(1) {
+            width: 400px; height: 400px; background: var(--mvola-orange);
+            top: -100px; right: -100px; animation-delay: 0s;
+        }
+        .welcome-orb:nth-child(2) {
+            width: 300px; height: 300px; background: #7B1FA2;
+            bottom: -80px; left: -80px; animation-delay: 2s;
+        }
+        .welcome-orb:nth-child(3) {
+            width: 250px; height: 250px; background: var(--mvola-yellow);
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            animation-delay: 4s; opacity: 0.15;
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Welcome content */
+        .welcome-content {
+            position: relative; z-index: 10; text-align: center;
+            max-width: 900px; padding: 0 20px;
+        }
+
+        /* Logo entrance */
+        .welcome-logo {
+            font-size: 5rem; font-weight: 900; color: #fff;
+            margin-bottom: 10px; opacity: 0;
+            animation: logoReveal 1s ease forwards 0.5s;
+        }
+        .welcome-logo span { color: var(--mvola-orange); }
+        .welcome-logo i {
+            background: var(--mvola-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: logoPulse 2s ease-in-out infinite 1.5s;
+        }
+        @keyframes logoReveal {
+            0% { opacity: 0; transform: translateY(50px) scale(0.8); letter-spacing: 20px; }
+            100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: normal; }
+        }
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15) rotate(5deg); }
+        }
+
+        /* Tagline with typing effect */
+        .welcome-tagline {
+            font-size: 1.1rem; color: rgba(255,255,255,0.5);
+            margin-bottom: 50px; opacity: 0;
+            animation: fadeSlideUp 0.8s ease forwards 1.2s;
+            letter-spacing: 3px; text-transform: uppercase;
+        }
+
+        /* Sliding text carousel */
+        .welcome-slider {
+            height: 80px; overflow: hidden; margin-bottom: 50px;
+            position: relative;
+        }
+        .welcome-slide-track {
+            animation: slideTextUp 12s ease-in-out infinite 2s;
+        }
+        .welcome-slide-item {
+            height: 80px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 700; color: #fff; opacity: 0;
+            animation: fadeSlideUp 0.8s ease forwards 1.8s;
+        }
+        .welcome-slide-item .emoji { font-size: 2.5rem; margin-right: 15px; }
+        .welcome-slide-item .highlight-text {
+            background: var(--mvola-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes slideTextUp {
+            0%, 18% { transform: translateY(0); }
+            20%, 38% { transform: translateY(-80px); }
+            40%, 58% { transform: translateY(-160px); }
+            60%, 78% { transform: translateY(-240px); }
+            80%, 98% { transform: translateY(-320px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Marquee band */
+        .welcome-marquee {
+            position: absolute; bottom: 120px; left: 0; width: 100%;
+            overflow: hidden; padding: 15px 0;
+            background: rgba(255,107,0,0.08);
+            border-top: 1px solid rgba(255,107,0,0.15);
+            border-bottom: 1px solid rgba(255,107,0,0.15);
+        }
+        .marquee-track {
+            display: flex; gap: 50px; white-space: nowrap;
+            animation: marqueeScroll 25s linear infinite;
+            width: max-content;
+        }
+        .marquee-item {
+            color: rgba(255,255,255,0.4); font-size: 0.85rem;
+            font-weight: 600; display: flex; align-items: center; gap: 8px;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .marquee-item i { color: var(--mvola-orange); font-size: 1rem; }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Enter button */
+        .welcome-enter-btn {
+            display: inline-flex; align-items: center; gap: 12px;
+            background: transparent; border: 2px solid rgba(255,107,0,0.5);
+            color: #fff; padding: 18px 50px; border-radius: 60px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative; overflow: hidden; opacity: 0;
+            animation: fadeSlideUp 0.8s ease forwards 2.5s;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .welcome-enter-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%; background: var(--mvola-gradient);
+            transition: left 0.5s ease; z-index: -1;
+        }
+        .welcome-enter-btn:hover::before { left: 0; }
+        .welcome-enter-btn:hover {
+            border-color: var(--mvola-orange);
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255,107,0,0.3);
+        }
+        .welcome-enter-btn .arrow-icon {
+            transition: transform 0.3s;
+        }
+        .welcome-enter-btn:hover .arrow-icon {
+            transform: translateX(8px);
+        }
+
+        /* Welcome floating icons */
+        .welcome-float-icon {
+            position: absolute; color: rgba(255,107,0,0.1);
+            font-size: 2.5rem; animation: floatIcon linear infinite;
+        }
+        @keyframes floatIcon {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Welcome bottom indicators */
+        .welcome-scroll-hint {
+            position: absolute; bottom: 40px; left: 50%;
+            transform: translateX(-50%); text-align: center;
+            opacity: 0; animation: fadeSlideUp 0.8s ease forwards 3s;
+        }
+        .scroll-mouse {
+            width: 26px; height: 40px; border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 13px; margin: 0 auto 10px; position: relative;
+        }
+        .scroll-mouse::before {
+            content: ''; width: 4px; height: 8px; background: var(--mvola-orange);
+            border-radius: 2px; position: absolute; top: 6px; left: 50%;
+            transform: translateX(-50%);
+            animation: scrollDown 1.5s ease-in-out infinite;
+        }
+        @keyframes scrollDown {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(15px); }
+        }
+        .scroll-text {
+            color: rgba(255,255,255,0.3); font-size: 0.7rem;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========================================
+           SCROLL PROGRESS BAR
+        ======================================== */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0; height: 3px;
+            background: var(--mvola-gradient); z-index: 99998;
+            width: 0%; transition: width 0.1s linear;
+        }
+
+        /* ========================================
+           CURSOR TRAIL (desktop)
+        ======================================== */
+        .cursor-dot {
+            position: fixed; width: 8px; height: 8px;
+            background: var(--mvola-orange); border-radius: 50%;
+            pointer-events: none; z-index: 99997;
+            transition: transform 0.15s ease; opacity: 0.7;
+            mix-blend-mode: screen;
+        }
+
+        /* ========================================
+           PRELOADER
+        ======================================== */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--mvola-dark); z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 20px;
+            transition: opacity 0.5s ease;
+        }
+        #preloader.fade-out { opacity: 0; pointer-events: none; }
+        .loader-ring {
+            width: 80px; height: 80px; border-radius: 50%;
+            border: 5px solid transparent;
+            border-top-color: var(--mvola-orange);
+            border-right-color: var(--mvola-yellow);
+            animation: spin 1s linear infinite;
+        }
+        .loader-text {
+            color: rgba(255,255,255,0.5); font-size: 0.85rem;
+            letter-spacing: 3px; text-transform: uppercase;
+            animation: loadPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes loadPulse { 0%,100% { opacity:0.5; } 50% { opacity:1; } }
+
+        /* ========================================
+           NAVBAR
+        ======================================== */
+        .navbar-mvola {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 0;
+            transition: all 0.4s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .navbar-mvola.scrolled {
+            background: rgba(26, 26, 46, 0.98);
+            border-bottom: 2px solid var(--mvola-orange);
+            box-shadow: 0 4px 30px rgba(255, 107, 0, 0.15);
+            padding: 8px 0;
+        }
+        .navbar-brand-mvola {
+            font-weight: 800; font-size: 1.8rem; color: #fff !important;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .navbar-brand-mvola span { color: var(--mvola-orange); }
+        .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; transition: all 0.3s; position: relative; }
+        .nav-link:hover, .nav-link.active { color: var(--mvola-orange) !important; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%; width: 0; height: 2px;
+            background: var(--mvola-orange); transition: all 0.3s; transform: translateX(-50%);
+        }
+        .nav-link:hover::after { width: 70%; }
+        .btn-mvola-nav {
+            background: var(--mvola-gradient); color: #fff !important; border: none;
+            border-radius: 50px; padding: 8px 24px !important; font-weight: 600;
+            transition: all 0.3s; box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+        }
+        .btn-mvola-nav:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(255, 107, 0, 0.5); }
+
+        /* ========================================
+           HERO
+        ======================================== */
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+            position: relative; overflow: hidden;
+            display: flex; align-items: center;
+            padding-top: 80px;
+        }
+        .hero-particles {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: 0;
+        }
+        .particle {
+            position: absolute; border-radius: 50%;
+            background: var(--mvola-orange); opacity: 0.1;
+            animation: float-particle linear infinite;
+        }
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+        .hero-content { position: relative; z-index: 2; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255, 107, 0, 0.15); border: 1px solid rgba(255, 107, 0, 0.3);
+            padding: 8px 20px; border-radius: 50px; color: var(--mvola-orange);
+            font-size: 0.9rem; font-weight: 500; margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+        .hero-badge .pulse-dot {
+            width: 8px; height: 8px; background: var(--mvola-green); border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } }
+
+        /* Hero title with word reveal */
+        .hero-title {
+            font-size: 3.8rem; font-weight: 900; color: #fff;
+            line-height: 1.1; margin-bottom: 20px;
+        }
+        .hero-title .highlight {
+            background: var(--mvola-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .word-reveal {
+            display: inline-block; overflow: hidden; vertical-align: bottom;
+        }
+        .word-reveal span {
+            display: inline-block;
+            animation: wordRevealUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            transform: translateY(100%);
+        }
+
+        @keyframes wordRevealUp {
+            0% { transform: translateY(100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .hero-subtitle { color: rgba(255,255,255,0.7); font-size: 1.15rem; margin-bottom: 35px; line-height: 1.7; }
+        .hero-buttons { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 50px; }
+
+        /* Ripple button effect */
+        .btn-mvola-primary {
+            background: var(--mvola-gradient); color: #fff; border: none;
+            padding: 15px 35px; border-radius: 50px; font-weight: 700;
+            font-size: 1.05rem; display: inline-flex; align-items: center; gap: 10px;
+            transition: all 0.4s; box-shadow: 0 8px 30px rgba(255, 107, 0, 0.35);
+            cursor: pointer; text-decoration: none; position: relative; overflow: hidden;
+        }
+        .btn-mvola-primary:hover {
+            transform: translateY(-3px); box-shadow: 0 12px 40px rgba(255, 107, 0, 0.5);
+            color: #fff;
+        }
+        .btn-mvola-primary .ripple {
+            position: absolute; border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: scale(0); animation: rippleAnim 0.6s linear;
+        }
+        @keyframes rippleAnim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        .btn-mvola-outline {
+            background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.3);
+            padding: 13px 35px; border-radius: 50px; font-weight: 600;
+            font-size: 1.05rem; display: inline-flex; align-items: center; gap: 10px;
+            transition: all 0.4s; cursor: pointer; text-decoration: none;
+            position: relative; overflow: hidden;
+        }
+        .btn-mvola-outline:hover {
+            border-color: var(--mvola-orange); color: var(--mvola-orange);
+            transform: translateY(-3px); background: rgba(255, 107, 0, 0.05);
+        }
+        .hero-stats { display: flex; gap: 40px; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 2.2rem; font-weight: 800; color: var(--mvola-orange);
+            display: block; line-height: 1;
+        }
+        .stat-label { color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-top: 5px; }
+
+        /* Phone mockup */
+        .hero-phone { position: relative; }
+        .phone-mockup {
+            width: 300px; height: 600px;
+            background: linear-gradient(145deg, #2a2a4a, #1a1a3a);
+            border-radius: 40px; border: 3px solid rgba(255,255,255,0.1);
+            padding: 15px; position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 40px rgba(255, 107, 0, 0.1);
+            animation: phoneFloat 6s ease-in-out infinite;
+        }
+        @keyframes phoneFloat {
+            0%, 100% { transform: translateY(0px) rotateY(0deg); }
+            25% { transform: translateY(-15px) rotateY(2deg); }
+            75% { transform: translateY(-10px) rotateY(-2deg); }
+        }
+        .phone-screen {
+            width: 100%; height: 100%; border-radius: 28px; overflow: hidden;
+            background: linear-gradient(180deg, var(--mvola-orange), #FF8C00);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 30px 20px;
+        }
+        .phone-notch {
+            width: 120px; height: 25px; background: #1a1a3a;
+            border-radius: 0 0 15px 15px; margin-bottom: 25px;
+        }
+        .phone-logo { font-size: 2rem; font-weight: 900; color: #fff; margin-bottom: 5px; }
+        .phone-tagline { color: rgba(255,255,255,0.8); font-size: 0.75rem; margin-bottom: 30px; }
+        .phone-balance {
+            background: rgba(255,255,255,0.2); border-radius: 20px;
+            padding: 20px; width: 100%; text-align: center; margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            animation: balancePulse 3s ease-in-out infinite;
+        }
+        @keyframes balancePulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.1); }
+            50% { box-shadow: 0 0 20px 5px rgba(255,255,255,0.1); }
+        }
+        .phone-balance-label { color: rgba(255,255,255,0.8); font-size: 0.75rem; }
+        .phone-balance-amount { color: #fff; font-size: 1.8rem; font-weight: 800; }
+        .phone-balance-currency { font-size: 0.9rem; font-weight: 400; }
+        .phone-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+        .phone-action-btn {
+            background: rgba(255,255,255,0.2); border-radius: 15px;
+            padding: 15px 8px; text-align: center; color: #fff;
+            backdrop-filter: blur(10px); transition: all 0.3s;
+            cursor: pointer;
+        }
+        .phone-action-btn:hover { background: rgba(255,255,255,0.35); transform: scale(1.05); }
+        .phone-action-btn i { font-size: 1.3rem; display: block; margin-bottom: 5px; }
+        .phone-action-btn span { font-size: 0.65rem; font-weight: 500; }
+        .phone-glow {
+            position: absolute; width: 200px; height: 200px;
+            background: var(--mvola-orange); border-radius: 50%; filter: blur(80px);
+            opacity: 0.3; bottom: -50px; right: -50px; z-index: -1;
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%,100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.2); }
+        }
+
+        /* ========================================
+           SECTION COMMON
+        ======================================== */
+        .section-padding { padding: 100px 0; }
+        .section-title {
+            font-size: 2.5rem; font-weight: 800; color: var(--mvola-dark);
+            margin-bottom: 15px;
+        }
+        .section-title .highlight { color: var(--mvola-orange); }
+        .section-subtitle { color: #666; font-size: 1.05rem; margin-bottom: 50px; }
+
+        /* Section reveal animation */
+        .section-reveal { position: relative; }
+        .section-reveal::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 5px;
+            background: var(--mvola-gradient);
+            transform: scaleX(0); transition: transform 1s ease;
+            transform-origin: left;
+        }
+        .section-reveal.revealed::before { transform: scaleX(1); }
+
+        /* ========================================
+           SERVICES
+        ======================================== */
+        .services-section { background: var(--mvola-light); }
+        .service-card {
+            background: #fff; border-radius: 24px; padding: 40px 30px;
+            text-align: center; transition: all 0.4s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+            height: 100%; position: relative; overflow: hidden;
+        }
+        .service-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--mvola-gradient); transform: scaleX(0);
+            transition: transform 0.4s ease; transform-origin: left;
+        }
+        .service-card:hover::before { transform: scaleX(1); }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(255, 107, 0, 0.12);
+        }
+        /* Tilt effect on cards */
+        .tilt-card { transition: transform 0.3s ease; }
+
+        .service-icon {
+            width: 80px; height: 80px; border-radius: 20px;
+            background: var(--mvola-gradient); display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 25px; font-size: 2rem; color: #fff;
+            transition: all 0.4s;
+        }
+        .service-card:hover .service-icon {
+            transform: rotateY(180deg) scale(1.1);
+            box-shadow: 0 10px 30px rgba(255,107,0,0.3);
+        }
+        .service-title { font-size: 1.25rem; font-weight: 700; color: var(--mvola-dark); margin-bottom: 12px; }
+        .service-desc { color: #666; font-size: 0.95rem; line-height: 1.7; }
+        .service-code {
+            display: inline-block; background: rgba(255, 107, 0, 0.1); color: var(--mvola-orange);
+            padding: 5px 15px; border-radius: 50px; font-weight: 700; font-size: 0.9rem;
+            margin-top: 15px; font-family: monospace;
+        }
+
+        /* ========================================
+           MVOLA BUTTONS
+        ======================================== */
+        .mvola-buttons-section {
+            background: linear-gradient(135deg, #1A1A2E, #0F3460);
+            position: relative;
+        }
+        .mvola-btn-card {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;
+            padding: 35px 25px; text-align: center;
+            transition: all 0.4s ease; cursor: pointer; height: 100%;
+        }
+        .mvola-btn-card:hover {
+            background: rgba(255, 107, 0, 0.1);
+            border-color: var(--mvola-orange);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(255, 107, 0, 0.2);
+        }
+        .mvola-btn-icon {
+            width: 70px; height: 70px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 1.8rem; transition: all 0.4s;
+        }
+        .mvola-btn-card:hover .mvola-btn-icon {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        .mvola-btn-title { color: #fff; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
+        .mvola-btn-desc { color: rgba(255,255,255,0.6); font-size: 0.85rem; }
+        .mvola-btn-ussd {
+            display: inline-block; background: rgba(255,255,255,0.1);
+            color: var(--mvola-yellow); padding: 4px 14px; border-radius: 20px;
+            font-family: monospace; font-size: 0.8rem; margin-top: 12px;
+            font-weight: 700;
+        }
+
+        /* ========================================
+           TARIFS
+        ======================================== */
+        .tarif-table { border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+        .tarif-table thead th {
+            background: var(--mvola-gradient); color: #fff; font-weight: 700;
+            padding: 18px 20px; border: none; font-size: 0.95rem;
+        }
+        .tarif-table tbody td {
+            padding: 15px 20px; border-bottom: 1px solid #f0f0f0;
+            font-size: 0.92rem; vertical-align: middle;
+            transition: all 0.3s;
+        }
+        .tarif-table tbody tr { transition: all 0.3s; }
+        .tarif-table tbody tr:hover {
+            background: rgba(255, 107, 0, 0.05);
+            transform: scale(1.01);
+        }
+        .tarif-table tbody tr:last-child td { border-bottom: none; }
+
+        /* ========================================
+           STEPS
+        ======================================== */
+        .step-card { text-align: center; padding: 30px 20px; position: relative; }
+        .step-number {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: var(--mvola-gradient); color: #fff; font-weight: 800;
+            font-size: 1.5rem; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; box-shadow: 0 8px 25px rgba(255, 107, 0, 0.3);
+            transition: all 0.4s;
+        }
+        .step-card:hover .step-number { transform: scale(1.2) rotate(360deg); }
+        .step-title { font-weight: 700; color: var(--mvola-dark); margin-bottom: 10px; font-size: 1.1rem; }
+        .step-desc { color: #666; font-size: 0.9rem; line-height: 1.6; }
+        .step-connector {
+            position: absolute; top: 55px; right: -50%; width: 100%;
+            height: 2px; background: linear-gradient(90deg, var(--mvola-orange), transparent);
+        }
+
+        /* ========================================
+           TESTIMONIALS
+        ======================================== */
+        .testimonials-section { background: var(--mvola-light); }
+        .testimonial-card {
+            background: #fff; border-radius: 24px; padding: 35px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.05);
+            transition: all 0.4s; height: 100%; position: relative;
+        }
+        .testimonial-card:hover {
+            transform: translateY(-8px) rotate(-1deg);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+        .testimonial-quote { color: var(--mvola-orange); font-size: 3rem; line-height: 1; margin-bottom: 15px; opacity: 0.3; }
+        .testimonial-text { color: #555; font-size: 0.95rem; line-height: 1.8; margin-bottom: 25px; font-style: italic; }
+        .testimonial-author { display: flex; align-items: center; gap: 15px; }
+        .testimonial-avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--mvola-gradient); display: flex; align-items: center;
+            justify-content: center; color: #fff; font-weight: 700; font-size: 1.2rem;
+            animation: avatarGlow 3s ease-in-out infinite;
+        }
+        @keyframes avatarGlow {
+            0%,100% { box-shadow: 0 0 0 0 rgba(255,107,0,0.3); }
+            50% { box-shadow: 0 0 15px 5px rgba(255,107,0,0.2); }
+        }
+        .testimonial-name { font-weight: 700; color: var(--mvola-dark); font-size: 0.95rem; }
+        .testimonial-role { color: #999; font-size: 0.8rem; }
+        .testimonial-stars { color: var(--mvola-yellow); margin-bottom: 15px; }
+
+        /* ========================================
+           FAQ
+        ======================================== */
+        .faq-item {
+            background: #fff; border-radius: 16px; margin-bottom: 15px;
+            border: 1px solid #eee; overflow: hidden; transition: all 0.3s;
+        }
+        .faq-item.active { border-color: var(--mvola-orange); box-shadow: 0 5px 25px rgba(255, 107, 0, 0.1); }
+        .faq-question {
+            padding: 22px 25px; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center;
+            font-weight: 600; color: var(--mvola-dark); font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .faq-question:hover { color: var(--mvola-orange); }
+        .faq-question i { color: var(--mvola-orange); transition: transform 0.3s; font-size: 1.2rem; }
+        .faq-item.active .faq-question i { transform: rotate(180deg); }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+            padding: 0 25px; color: #666; line-height: 1.7; font-size: 0.93rem;
+        }
+        .faq-item.active .faq-answer { max-height: 300px; padding-bottom: 22px; }
+
+        /* ========================================
+           SIMULATOR
+        ======================================== */
+        .simulator-section { background: linear-gradient(135deg, #1A1A2E, #0F3460); }
+        .simulator-card {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;
+            padding: 40px;
+        }
+        .sim-input {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px; color: #fff; padding: 15px 20px;
+            font-size: 1.1rem; width: 100%; transition: all 0.3s;
+        }
+        .sim-input:focus {
+            outline: none; border-color: var(--mvola-orange);
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.2);
+            transform: scale(1.02);
+        }
+        .sim-input::placeholder { color: rgba(255,255,255,0.4); }
+        .sim-result {
+            background: rgba(255, 107, 0, 0.1); border: 1px solid rgba(255, 107, 0, 0.3);
+            border-radius: 16px; padding: 25px; margin-top: 20px;
+            animation: resultSlide 0.4s ease;
+        }
+        @keyframes resultSlide {
+            0% { opacity:0; transform: translateY(20px); }
+            100% { opacity:1; transform: translateY(0); }
+        }
+        .sim-result-label { color: rgba(255,255,255,0.6); font-size: 0.85rem; }
+        .sim-result-value { color: var(--mvola-orange); font-size: 1.8rem; font-weight: 800; }
+
+        /* ========================================
+           CONTACT
+        ======================================== */
+        .contact-card {
+            background: #fff; border-radius: 24px; padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+            border: 1px solid #f0f0f0; height: 100%;
+        }
+        .contact-info-item {
+            display: flex; align-items: flex-start; gap: 18px;
+            margin-bottom: 30px; transition: all 0.3s;
+        }
+        .contact-info-item:hover { transform: translateX(8px); }
+        .contact-icon {
+            width: 55px; height: 55px; min-width: 55px; border-radius: 16px;
+            background: var(--mvola-gradient); display: flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 1.3rem;
+            transition: all 0.4s;
+        }
+        .contact-info-item:hover .contact-icon { transform: rotate(10deg) scale(1.1); }
+        .contact-label { color: #999; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        .contact-value { color: var(--mvola-dark); font-weight: 600; font-size: 1rem; }
+        .form-control-mvola {
+            border: 2px solid #eee; border-radius: 12px; padding: 14px 18px;
+            font-size: 0.95rem; transition: all 0.3s;
+        }
+        .form-control-mvola:focus {
+            border-color: var(--mvola-orange);
+            box-shadow: 0 0 15px rgba(255, 107, 0, 0.1);
+            transform: scale(1.01);
+        }
+
+        /* ========================================
+           FOOTER
+        ======================================== */
+        .footer {
+            background: var(--mvola-dark); padding: 80px 0 30px;
+            color: rgba(255,255,255,0.7);
+        }
+        .footer-brand { font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 15px; }
+        .footer-brand span { color: var(--mvola-orange); }
+        .footer-desc { color: rgba(255,255,255,0.5); font-size: 0.9rem; line-height: 1.7; margin-bottom: 25px; }
+        .footer-title { color: #fff; font-weight: 700; margin-bottom: 20px; font-size: 1.1rem; }
+        .footer-link {
+            display: block; color: rgba(255,255,255,0.5); text-decoration: none;
+            padding: 6px 0; transition: all 0.3s; font-size: 0.9rem;
+        }
+        .footer-link:hover { color: var(--mvola-orange); padding-left: 8px; }
+        .footer-social { display: flex; gap: 12px; }
+        .footer-social a {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; transition: all 0.3s; text-decoration: none;
+        }
+        .footer-social a:hover {
+            background: var(--mvola-orange); border-color: var(--mvola-orange);
+            transform: translateY(-3px) rotate(5deg);
+        }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 25px; margin-top: 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px;
+        }
+
+        /* ========================================
+           MODALS
+        ======================================== */
+        .modal-content { border-radius: 24px; border: none; overflow: hidden; }
+        .modal-header-mvola {
+            background: var(--mvola-gradient); color: #fff; border: none;
+            padding: 25px 30px;
+        }
+        .modal-header-mvola .btn-close { filter: brightness(0) invert(1); }
+        .modal-body { padding: 30px; }
+        .modal-mvola-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+        /* Transaction list */
+        .transaction-item {
+            display: flex; align-items: center; gap: 15px;
+            padding: 15px; border-radius: 12px; margin-bottom: 10px;
+            background: #f8f9fa; transition: all 0.3s;
+        }
+        .transaction-item:hover { background: #fff3e8; transform: translateX(5px); }
+        .transaction-icon-sm {
+            width: 42px; height: 42px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: #fff;
+        }
+        .transaction-amount { font-weight: 700; font-size: 1rem; }
+        .text-credit { color: var(--mvola-green); }
+        .text-debit { color: var(--mvola-red); }
+
+        /* ========================================
+           ANIMATIONS
+        ======================================== */
+        .fade-up {
+            opacity: 0; transform: translateY(40px);
+            transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .fade-left {
+            opacity: 0; transform: translateX(-60px);
+            transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .fade-left.visible { opacity: 1; transform: translateX(0); }
+        .fade-right {
+            opacity: 0; transform: translateX(60px);
+            transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .fade-right.visible { opacity: 1; transform: translateX(0); }
+        .scale-in {
+            opacity: 0; transform: scale(0.7);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .scale-in.visible { opacity: 1; transform: scale(1); }
+        .rotate-in {
+            opacity: 0; transform: rotate(-10deg) scale(0.8);
+            transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .rotate-in.visible { opacity: 1; transform: rotate(0) scale(1); }
+        .blur-in {
+            opacity: 0; filter: blur(10px);
+            transition: all 0.8s ease;
+        }
+        .blur-in.visible { opacity: 1; filter: blur(0); }
+
+        /* Stagger children animation */
+        .stagger-children > * {
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        .stagger-children.visible > *:nth-child(1) { transition-delay: 0s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(2) { transition-delay: 0.1s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(3) { transition-delay: 0.2s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(4) { transition-delay: 0.3s; opacity: 1; transform: translateY(0); }
+
+        /* ========================================
+           NOTIFICATION TOAST
+        ======================================== */
+        .mvola-toast {
+            position: fixed; top: 100px; right: 30px;
+            background: #fff; border-radius: 16px; padding: 20px 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+            display: flex; align-items: center; gap: 15px;
+            z-index: 9999; transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-left: 4px solid var(--mvola-green);
+            max-width: 380px;
+        }
+        .mvola-toast.show { transform: translateX(0); }
+        .toast-icon {
+            width: 45px; height: 45px; min-width: 45px; border-radius: 50%;
+            background: var(--mvola-green); color: #fff; display: flex;
+            align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .toast-title { font-weight: 700; color: var(--mvola-dark); font-size: 0.9rem; }
+        .toast-message { color: #666; font-size: 0.8rem; }
+
+        /* ========================================
+           BACK TO TOP
+        ======================================== */
+        .back-to-top {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--mvola-gradient); color: #fff;
+            border: none; font-size: 1.2rem; cursor: pointer;
+            box-shadow: 0 5px 25px rgba(255, 107, 0, 0.4);
+            opacity: 0; visibility: hidden; transition: all 0.4s;
+            z-index: 999; display: flex; align-items: center; justify-content: center;
+        }
+        .back-to-top.visible { opacity: 1; visibility: visible; }
+        .back-to-top:hover { transform: translateY(-5px) scale(1.1); }
+
+        /* ========================================
+           PARALLAX SECTIONS
+        ======================================== */
+        .parallax-bg {
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* ========================================
+           ANIMATED TICKER/MARQUEE (for main site)
+        ======================================== */
+        .site-marquee {
+            background: var(--mvola-gradient); padding: 12px 0; overflow: hidden;
+        }
+        .site-marquee-track {
+            display: flex; gap: 60px; white-space: nowrap;
+            animation: marqueeScroll 30s linear infinite;
+            width: max-content;
+        }
+        .site-marquee-item {
+            color: #fff; font-weight: 700; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .site-marquee-item i { font-size: 1.1rem; }
+
+        /* ========================================
+           GIT DEPLOY SECTION
+        ======================================== */
+        .git-section { background: #0d1117; }
+        .git-card {
+            background: #161b22; border: 1px solid #30363d;
+            border-radius: 16px; padding: 30px; font-family: 'Courier New', monospace;
+        }
+        .git-line {
+            padding: 4px 0; font-size: 0.85rem; display: flex; gap: 10px;
+            transition: all 0.3s;
+        }
+        .git-line:hover { background: rgba(255,107,0,0.05); padding-left: 10px; }
+        .git-prompt { color: var(--mvola-green); font-weight: 700; }
+        .git-command { color: #c9d1d9; }
+        .git-comment { color: #8b949e; font-style: italic; }
+        .copy-btn {
+            background: var(--mvola-gradient); border: none; color: #fff;
+            padding: 5px 15px; border-radius: 8px; font-size: 0.75rem;
+            cursor: pointer; transition: all 0.3s; font-weight: 600;
+        }
+        .copy-btn:hover { transform: scale(1.05); }
+
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+        @media (max-width: 991px) {
+            .hero-title { font-size: 2.5rem; }
+            .phone-mockup { width: 250px; height: 500px; }
+            .hero-stats { gap: 25px; }
+            .stat-number { font-size: 1.8rem; }
+            .step-connector { display: none; }
+            .welcome-logo { font-size: 3.5rem; }
+            .welcome-slide-item { font-size: 1.4rem; }
+            .cursor-dot { display: none; }
+        }
+        @media (max-width: 767px) {
+            .hero-title { font-size: 2rem; }
+            .hero-phone { display: flex; justify-content: center; margin-top: 40px; }
+            .phone-mockup { width: 220px; height: 440px; }
+            .section-title { font-size: 1.8rem; }
+            .hero-stats { justify-content: center; }
+            .footer-bottom { justify-content: center; text-align: center; }
+            .mvola-toast { right: 15px; left: 15px; max-width: unset; }
+            .welcome-logo { font-size: 2.5rem; }
+            .welcome-slide-item { font-size: 1rem; }
+            .welcome-slider { height: 50px; }
+            .welcome-slide-item { height: 50px; }
+            @keyframes slideTextUp {
+                0%, 18% { transform: translateY(0); }
+                20%, 38% { transform: translateY(-50px); }
+                40%, 58% { transform: translateY(-100px); }
+                60%, 78% { transform: translateY(-150px); }
+                80%, 98% { transform: translateY(-200px); }
+                100% { transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+         WELCOME / SPLASH SCREEN
+    ============================================= -->
+    <div id="welcomeScreen">
+        <!-- Animated background -->
+        <div class="welcome-grid"></div>
+        <div class="welcome-orb"></div>
+        <div class="welcome-orb"></div>
+        <div class="welcome-orb"></div>
+
+        <!-- Floating icons background -->
+        <div id="welcomeFloatingIcons"></div>
+
+        <!-- Main content -->
+        <div class="welcome-content">
+            <!-- Logo -->
+            <div class="welcome-logo">
+                <i class="bi bi-phone-fill"></i> M<span>Vola</span>
+            </div>
+
+            <!-- Tagline -->
+            <div class="welcome-tagline">Mobile Money by Telma Madagascar</div>
+
+            <!-- Sliding text carousel -->
+            <div class="welcome-slider">
+                <div class="welcome-slide-track">
+                    <div class="welcome-slide-item">
+                        <span class="emoji">💸</span>
+                        <span>Envoyez de l'argent <span class="highlight-text">instantanément</span></span>
+                    </div>
+                    <div class="welcome-slide-item">
+                        <span class="emoji">🔒</span>
+                        <span>Transactions <span class="highlight-text">100% sécurisées</span></span>
+                    </div>
+                    <div class="welcome-slide-item">
+                        <span class="emoji">🌍</span>
+                        <span>Partout à <span class="highlight-text">Madagascar</span></span>
+                    </div>
+                    <div class="welcome-slide-item">
+                        <span class="emoji">📱</span>
+                        <span>Simple comme un <span class="highlight-text">appel téléphonique</span></span>
+                    </div>
+                    <div class="welcome-slide-item">
+                        <span class="emoji">🏪</span>
+                        <span>Plus de <span class="highlight-text">25 000 agents</span> MVola</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enter button -->
+            <button class="welcome-enter-btn" onclick="enterSite()">
+                <span>Découvrir MVola</span>
+                <i class="bi bi-arrow-right arrow-icon"></i>
+            </button>
+        </div>
+
+        <!-- Marquee band -->
+        <div class="welcome-marquee">
+            <div class="marquee-track">
+                <div class="marquee-item"><i class="bi bi-send-fill"></i> Envoi d'argent</div>
+                <div class="marquee-item"><i class="bi bi-cash-stack"></i> Retrait agent</div>
+                <div class="marquee-item"><i class="bi bi-credit-card-fill"></i> Paiement marchand</div>
+                <div class="marquee-item"><i class="bi bi-receipt"></i> Factures JIRAMA</div>
+                <div class="marquee-item"><i class="bi bi-phone-fill"></i> Achat crédit</div>
+                <div class="marquee-item"><i class="bi bi-piggy-bank-fill"></i> Épargne</div>
+                <div class="marquee-item"><i class="bi bi-globe"></i> Transfert international</div>
+                <div class="marquee-item"><i class="bi bi-qr-code-scan"></i> Paiement QR Code</div>
+                <div class="marquee-item"><i class="bi bi-shield-lock-fill"></i> Sécurisé</div>
+                <div class="marquee-item"><i class="bi bi-send-fill"></i> Envoi d'argent</div>
+                <div class="marquee-item"><i class="bi bi-cash-stack"></i> Retrait agent</div>
+                <div class="marquee-item"><i class="bi bi-credit-card-fill"></i> Paiement marchand</div>
+                <div class="marquee-item"><i class="bi bi-receipt"></i> Factures JIRAMA</div>
+                <div class="marquee-item"><i class="bi bi-phone-fill"></i> Achat crédit</div>
+                <div class="marquee-item"><i class="bi bi-piggy-bank-fill"></i> Épargne</div>
+                <div class="marquee-item"><i class="bi bi-globe"></i> Transfert international</div>
+                <div class="marquee-item"><i class="bi bi-qr-code-scan"></i> Paiement QR Code</div>
+                <div class="marquee-item"><i class="bi bi-shield-lock-fill"></i> Sécurisé</div>
+            </div>
+        </div>
+
+        <!-- Scroll hint -->
+        <div class="welcome-scroll-hint">
+            <div class="scroll-mouse"><span></span></div>
+            <div class="scroll-text">Cliquez pour entrer</div>
+        </div>
+    </div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Cursor Trail (desktop) -->
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Preloader -->
+    <div id="preloader" style="display:none">
+        <div class="loader-ring"></div>
+        <div class="loader-text">Chargement...</div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="mvola-toast" id="mvolaToast">
+        <div class="toast-icon"><i class="bi bi-check-lg"></i></div>
+        <div>
+            <div class="toast-title" id="toastTitle">Transaction réussie</div>
+            <div class="toast-message" id="toastMessage">Votre opération a été effectuée avec succès.</div>
+        </div>
+    </div>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <!-- ============================================
+         NAVBAR
+    ============================================= -->
+    <nav class="navbar navbar-expand-lg navbar-mvola fixed-top" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-mvola" href="#">
+                <i class="bi bi-phone-fill" style="color:var(--mvola-orange)"></i>
+                M<span>Vola</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                style="border-color:rgba(255,255,255,0.2)">
+                <i class="bi bi-list" style="color:#fff;font-size:1.5rem"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto me-3 gap-1">
+                    <li class="nav-item"><a class="nav-link active" href="#accueil">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#boutons">Opérations</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tarifs">Tarifs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#simulateur">Simulateur</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#deploiement">Git Deploy</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+                <a href="#telecharger" class="btn btn-mvola-nav">
+                    <i class="bi bi-download"></i> Télécharger
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         SITE MARQUEE
+    ============================================= -->
+    <div class="site-marquee" style="margin-top:72px;">
+        <div class="site-marquee-track" id="siteMarquee">
+            <div class="site-marquee-item"><i class="bi bi-check-circle-fill"></i> Service 24h/24 - 7j/7</div>
+            <div class="site-marquee-item"><i class="bi bi-people-fill"></i> 5 000 000+ utilisateurs</div>
+            <div class="site-marquee-item"><i class="bi bi-shield-check"></i> Sécurisé par la Banque Centrale</div>
+            <div class="site-marquee-item"><i class="bi bi-lightning-fill"></i> Transfert instantané</div>
+            <div class="site-marquee-item"><i class="bi bi-geo-alt-fill"></i> 25 000+ points agents</div>
+            <div class="site-marquee-item"><i class="bi bi-gift-fill"></i> Paiement marchand gratuit</div>
+            <div class="site-marquee-item"><i class="bi bi-phone-fill"></i> Composez *111#</div>
+            <div class="site-marquee-item"><i class="bi bi-check-circle-fill"></i> Service 24h/24 - 7j/7</div>
+            <div class="site-marquee-item"><i class="bi bi-people-fill"></i> 5 000 000+ utilisateurs</div>
+            <div class="site-marquee-item"><i class="bi bi-shield-check"></i> Sécurisé par la Banque Centrale</div>
+            <div class="site-marquee-item"><i class="bi bi-lightning-fill"></i> Transfert instantané</div>
+            <div class="site-marquee-item"><i class="bi bi-geo-alt-fill"></i> 25 000+ points agents</div>
+            <div class="site-marquee-item"><i class="bi bi-gift-fill"></i> Paiement marchand gratuit</div>
+            <div class="site-marquee-item"><i class="bi bi-phone-fill"></i> Composez *111#</div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         HERO SECTION
+    ============================================= -->
+    <section class="hero-section" id="accueil">
+        <div class="hero-particles" id="particles"></div>
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content">
+                    <div class="hero-badge">
+                        <span class="pulse-dot"></span>
+                        Service disponible 24h/24 - 7j/7
+                    </div>
+                    <h1 class="hero-title" id="heroTitle">
+                        <div class="word-reveal"><span style="animation-delay:0.3s">Votre argent,</span></div><br>
+                        <div class="word-reveal"><span class="highlight" style="animation-delay:0.6s">partout à Madagascar</span></div><br>
+                        <div class="word-reveal"><span style="animation-delay:0.9s">avec MVola</span></div>
+                    </h1>
+                    <p class="hero-subtitle blur-in" style="animation-delay:1.2s">
+                        Envoyez et recevez de l'argent, payez vos factures, achetez du crédit
+                        et bien plus encore avec le service de mobile money N°1 de Madagascar.
+                    </p>
+                    <div class="hero-buttons stagger-children">
+                        <a href="#services" class="btn-mvola-primary" onmousedown="createRipple(event)">
+                            <i class="bi bi-rocket-takeoff"></i> Découvrir nos services
+                        </a>
+                        <a href="#simulateur" class="btn-mvola-outline">
+                            <i class="bi bi-calculator"></i> Simuler un envoi
+                        </a>
+                    </div>
+                    <div class="hero-stats stagger-children">
+                        <div class="stat-item">
+                            <span class="stat-number counter-value" data-target="5000000">0</span>
+                            <div class="stat-label">Utilisateurs actifs</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number counter-value" data-target="25000">0</span>
+                            <div class="stat-label">Points agents</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number counter-value" data-target="99">0</span>
+                            <div class="stat-label">% Disponibilité</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 d-flex justify-content-center mt-5 mt-lg-0">
+                    <div class="hero-phone">
+                        <div class="phone-mockup">
+                            <div class="phone-screen">
+                                <div class="phone-notch"></div>
+                                <div class="phone-logo">MVola</div>
+                                <div class="phone-tagline">Mobile Money by Telma</div>
+                                <div class="phone-balance">
+                                    <div class="phone-balance-label">Solde disponible</div>
+                                    <div class="phone-balance-amount">
+                                        1 250 000 <span class="phone-balance-currency">Ar</span>
+                                    </div>
+                                </div>
+                                <div class="phone-actions">
+                                    <div class="phone-action-btn"><i class="bi bi-send-fill"></i><span>Envoyer</span></div>
+                                    <div class="phone-action-btn"><i class="bi bi-download"></i><span>Recevoir</span></div>
+                                    <div class="phone-action-btn"><i class="bi bi-credit-card-fill"></i><span>Payer</span></div>
+                                    <div class="phone-action-btn"><i class="bi bi-cash-stack"></i><span>Retrait</span></div>
+                                    <div class="phone-action-btn"><i class="bi bi-phone-fill"></i><span>Crédit</span></div>
+                                    <div class="phone-action-btn"><i class="bi bi-three-dots"></i><span>Plus</span></div>
+                                </div>
+                            </div>
+                            <div class="phone-glow"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SERVICES
+    ============================================= -->
+    <section class="services-section section-padding section-reveal" id="services">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title fade-up">Nos <span class="highlight">Services</span> MVola</h2>
+                <p class="section-subtitle fade-up">Découvrez toutes les possibilités offertes par MVola pour simplifier votre quotidien financier</p>
+            </div>
+            <div class="row g-4" id="servicesGrid"></div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         MVOLA BUTTONS
+    ============================================= -->
+    <section class="mvola-buttons-section section-padding section-reveal" id="boutons">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title fade-up" style="color:#fff">Opérations <span class="highlight">MVola</span></h2>
+                <p class="section-subtitle fade-up" style="color:rgba(255,255,255,0.6)">
+                    Effectuez toutes vos opérations en un clic. Composez les codes USSD ou utilisez l'application MVola
+                </p>
+            </div>
+            <div class="row g-4" id="mvolaButtonsGrid"></div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         COMMENT CA MARCHE
+    ============================================= -->
+    <section class="section-padding section-reveal" id="comment">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title fade-up">Comment <span class="highlight">ça marche</span> ?</h2>
+                <p class="section-subtitle fade-up">Commencez à utiliser MVola en 4 étapes simples</p>
+            </div>
+            <div class="row g-4" id="stepsGrid"></div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         TARIFS
+    ============================================= -->
+    <section class="services-section section-padding section-reveal" id="tarifs">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title fade-up">Grille <span class="highlight">Tarifaire</span></h2>
+                <p class="section-subtitle fade-up">Des frais transparents et compétitifs pour toutes vos transactions</p>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-10 fade-up">
+                    <div class="tarif-table table-responsive">
+                        <table class="table mb-0" id="tarifTable">
+                            <thead>
+                                <tr>
+                                    <th>Montant (Ar)</th>
+                                    <th>Envoi vers MVola</th>
+                                    <th>Envoi vers autres</th>
+                                    <th>Retrait agent</th>
+                                    <th>Paiement marchand</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tarifBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SIMULATEUR
+    ============================================= -->
+    <section class="simulator-section section-padding section-reveal" id="simulateur">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="text-center mb-5">
+                        <h2 class="section-title fade-up" style="color:#fff">
+                            <span class="highlight">Simulateur</span> de frais
+                        </h2>
+                        <p class="section-subtitle fade-up" style="color:rgba(255,255,255,0.6)">
+                            Calculez les frais de votre transaction avant de l'effectuer
+                        </p>
+                    </div>
+                    <div class="simulator-card fade-up">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="text-white mb-2 fw-semibold">Montant à envoyer (Ar)</label>
+                                <input type="number" class="sim-input" id="simAmount" placeholder="Ex: 50000" oninput="calculateFees()">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white mb-2 fw-semibold">Type d'opération</label>
+                                <select class="sim-input" id="simType" onchange="calculateFees()">
+                                    <option value="mvola">Envoi vers MVola</option>
+                                    <option value="autres">Envoi vers autres réseaux</option>
+                                    <option value="retrait">Retrait chez un agent</option>
+                                    <option value="paiement">Paiement marchand</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="sim-result" id="simResult" style="display:none">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="sim-result-label">Montant</div>
+                                    <div class="sim-result-value" id="resAmount" style="font-size:1.3rem">0 Ar</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="sim-result-label">Frais</div>
+                                    <div class="sim-result-value" id="resFees" style="font-size:1.3rem">0 Ar</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="sim-result-label">Total débité</div>
+                                    <div class="sim-result-value" id="resTotal" style="font-size:1.3rem">0 Ar</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         TEMOIGNAGES
+    ============================================= -->
+    <section class="testimonials-section section-padding section-reveal" id="temoignages">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title fade-up">Ce que disent <span class="highlight">nos utilisateurs</span></h2>
+                <p class="section-subtitle fade-up">Des millions de Malgaches font confiance à MVola au quotidien</p>
+            </div>
+            <div class="row g-4" id="testimonialsGrid"></div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         FAQ
+    ============================================= -->
+    <section class="section-padding section-reveal" id="faq">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="text-center">
+                        <h2 class="section-title fade-up">Questions <span class="highlight">fréquentes</span></h2>
+                        <p class="section-subtitle fade-up">Trouvez rapidement les réponses à vos questions sur MVola</p>
+                    </div>
+                    <div id="faqContainer" class="fade-up"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         GIT DEPLOIEMENT SECTION
+    ============================================= -->
+    <section class="git-section section-padding section-reveal" id="deploiement">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title fade-up" style="color:#fff"><i class="bi bi-git" style="color:var(--mvola-orange)"></i> Déploiement <span class="highlight">Git</span></h2>
+                <p class="section-subtitle fade-up" style="color:rgba(255,255,255,0.5)">Suivez ces commandes pour déployer le site sur GitHub Pages, Netlify ou Vercel</p>
+            </div>
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-10">
+                    <!-- Step 1 -->
+                    <div class="git-card mb-4 fade-up">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="color:var(--mvola-orange);font-weight:700;margin:0">
+                                <i class="bi bi-1-circle-fill"></i> Initialiser le projet
+                            </h5>
+                            <button class="copy-btn" onclick="copyGit(this, 'git1')">
+                                <i class="bi bi-clipboard"></i> Copier
+                            </button>
+                        </div>
+                        <div id="git1">
+                            <div class="git-line"><span class="git-comment"># Créer le dossier du projet</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> mkdir mvola-site && cd mvola-site</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git init</span></div>
+                            <div class="git-line"><span class="git-comment"># Copier le fichier index.html dans ce dossier</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> cp /chemin/vers/index.html .</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="git-card mb-4 fade-up">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="color:var(--mvola-orange);font-weight:700;margin:0">
+                                <i class="bi bi-2-circle-fill"></i> Premier commit & push
+                            </h5>
+                            <button class="copy-btn" onclick="copyGit(this, 'git2')">
+                                <i class="bi bi-clipboard"></i> Copier
+                            </button>
+                        </div>
+                        <div id="git2">
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git add .</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git commit -m "Initial commit - MVola site vitrine"</span></div>
+                            <div class="git-line"><span class="git-comment"># Créer un repo sur https://github.com/new</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git remote add origin https://github.com/VOTRE_USER/mvola-site.git</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git branch -M main</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git push -u origin main</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="git-card mb-4 fade-up">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="color:var(--mvola-orange);font-weight:700;margin:0">
+                                <i class="bi bi-3-circle-fill"></i> Déployer (3 options)
+                            </h5>
+                            <button class="copy-btn" onclick="copyGit(this, 'git3')">
+                                <i class="bi bi-clipboard"></i> Copier
+                            </button>
+                        </div>
+                        <div id="git3">
+                            <div class="git-line"><span class="git-comment"># Option A - GitHub Pages :</span></div>
+                            <div class="git-line"><span class="git-command">  Settings > Pages > Source: main > / (root) > Save</span></div>
+                            <div class="git-line"><span class="git-command">  URL: https://VOTRE_USER.github.io/mvola-site</span></div>
+                            <div class="git-line mt-2"><span class="git-comment"># Option B - Netlify :</span></div>
+                            <div class="git-line"><span class="git-command">  Glisser le dossier sur https://app.netlify.com/drop</span></div>
+                            <div class="git-line mt-2"><span class="git-comment"># Option C - Vercel :</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> npm i -g vercel && vercel</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="git-card fade-up">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="color:var(--mvola-orange);font-weight:700;margin:0">
+                                <i class="bi bi-4-circle-fill"></i> Mettre à jour
+                            </h5>
+                            <button class="copy-btn" onclick="copyGit(this, 'git4')">
+                                <i class="bi bi-clipboard"></i> Copier
+                            </button>
+                        </div>
+                        <div id="git4">
+                            <div class="git-line"><span class="git-comment"># Après chaque modification :</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git add .</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git commit -m "Update: description du changement"</span></div>
+                            <div class="git-line"><span class="git-prompt">$</span><span class="git-command"> git push</span></div>
+                            <div class="git-line"><span class="git-comment"># Le déploiement se fait automatiquement ! 🚀</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         CONTACT
+    ============================================= -->
+    <section class="services-section section-padding section-reveal" id="contact">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title fade-up">Nous <span class="highlight">contacter</span></h2>
+                <p class="section-subtitle fade-up">Notre équipe est disponible pour vous aider à tout moment</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-5 fade-left">
+                    <div class="contact-card">
+                        <h4 class="fw-bold mb-4" style="color:var(--mvola-dark)">Informations de contact</h4>
+                        <div id="contactInfo"></div>
+                        <div class="mt-4">
+                            <h6 class="fw-bold mb-3" style="color:var(--mvola-dark)">Suivez-nous</h6>
+                            <div class="footer-social" id="socialLinks"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 fade-right">
+                    <div class="contact-card">
+                        <h4 class="fw-bold mb-4" style="color:var(--mvola-dark)">Envoyez-nous un message</h4>
+                        <form id="contactForm" onsubmit="handleContactForm(event)">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control form-control-mvola" placeholder="Votre nom" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="email" class="form-control form-control-mvola" placeholder="Votre email" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="tel" class="form-control form-control-mvola" placeholder="Votre téléphone">
+                                </div>
+                                <div class="col-md-6">
+                                    <select class="form-control form-control-mvola">
+                                        <option value="">Sujet</option>
+                                        <option>Problème de transaction</option>
+                                        <option>Information sur les tarifs</option>
+                                        <option>Devenir agent MVola</option>
+                                        <option>Partenariat</option>
+                                        <option>Autre</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <textarea class="form-control form-control-mvola" rows="4" placeholder="Votre message..." required></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn-mvola-primary w-100 justify-content-center border-0" style="font-size:1rem" onmousedown="createRipple(event)">
+                                        <i class="bi bi-send-fill"></i> Envoyer le message
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         TELECHARGER APP
+    ============================================= -->
+    <section class="section-padding section-reveal" id="telecharger" style="background:linear-gradient(135deg,var(--mvola-orange),#FFB800)">
+        <div class="container text-center">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 fade-up">
+                    <h2 class="section-title" style="color:#fff">Téléchargez l'application <span style="color:var(--mvola-dark)">MVola</span></h2>
+                    <p style="color:rgba(255,255,255,0.85);font-size:1.1rem;margin-bottom:40px">
+                        Disponible gratuitement sur Android et iOS. Gérez votre argent en toute simplicité depuis votre smartphone.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="#" class="btn btn-dark btn-lg rounded-pill px-4 py-3 d-flex align-items-center gap-2" style="font-size:0.95rem;transition:all 0.3s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                            <i class="bi bi-google-play" style="font-size:1.5rem"></i>
+                            <div class="text-start">
+                                <div style="font-size:0.65rem;opacity:0.7">Disponible sur</div>
+                                <div class="fw-bold">Google Play</div>
+                            </div>
+                        </a>
+                        <a href="#" class="btn btn-dark btn-lg rounded-pill px-4 py-3 d-flex align-items-center gap-2" style="font-size:0.95rem;transition:all 0.3s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                            <i class="bi bi-apple" style="font-size:1.5rem"></i>
+                            <div class="text-start">
+                                <div style="font-size:0.65rem;opacity:0.7">Disponible sur</div>
+                                <div class="fw-bold">App Store</div>
+                            </div>
+                        </a>
+                        <a href="#" class="btn btn-outline-dark btn-lg rounded-pill px-4 py-3 d-flex align-items-center gap-2" style="font-size:0.95rem;transition:all 0.3s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                            <i class="bi bi-phone" style="font-size:1.5rem"></i>
+                            <div class="text-start">
+                                <div style="font-size:0.65rem;opacity:0.7">Code USSD</div>
+                                <div class="fw-bold">*111#</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         FOOTER
+    ============================================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand"><i class="bi bi-phone-fill" style="color:var(--mvola-orange)"></i> M<span>Vola</span></div>
+                    <p class="footer-desc">
+                        MVola est le service de mobile money de Telma Madagascar. Nous offrons des solutions financières
+                        mobiles sécurisées, accessibles et innovantes pour tous les Malgaches.
+                    </p>
+                    <div class="footer-social" id="footerSocial"></div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="footer-title">Services</h6>
+                    <a href="#" class="footer-link">Envoi d'argent</a>
+                    <a href="#" class="footer-link">Paiement facture</a>
+                    <a href="#" class="footer-link">Achat crédit</a>
+                    <a href="#" class="footer-link">Retrait</a>
+                    <a href="#" class="footer-link">Épargne</a>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="footer-title">Entreprise</h6>
+                    <a href="#" class="footer-link">À propos</a>
+                    <a href="#" class="footer-link">Carrières</a>
+                    <a href="#" class="footer-link">Partenaires</a>
+                    <a href="#" class="footer-link">Presse</a>
+                    <a href="#" class="footer-link">Blog</a>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="footer-title">Support</h6>
+                    <a href="#" class="footer-link">Centre d'aide</a>
+                    <a href="#" class="footer-link">FAQ</a>
+                    <a href="#" class="footer-link">Tarification</a>
+                    <a href="#" class="footer-link">Sécurité</a>
+                    <a href="#" class="footer-link">Conditions</a>
+                </div>
+                <div class="col-lg-2">
+                    <h6 class="footer-title">Légal</h6>
+                    <a href="#" class="footer-link">Mentions légales</a>
+                    <a href="#" class="footer-link">CGU</a>
+                    <a href="#" class="footer-link">Confidentialité</a>
+                    <a href="#" class="footer-link">Cookies</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div style="color:rgba(255,255,255,0.4);font-size:0.85rem">
+                    © 2024 MVola - Telma Madagascar. Tous droits réservés.
+                </div>
+                <div style="color:rgba(255,255,255,0.4);font-size:0.85rem">
+                    Régulé par la Banque Centrale de Madagascar
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================
+         MODALS
+    ============================================= -->
+    <!-- Modal Envoi -->
+    <div class="modal fade" id="modalEnvoi" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header modal-header-mvola">
+                    <div>
+                        <div class="modal-mvola-icon"><i class="bi bi-send-fill"></i></div>
+                        <h5 class="modal-title fw-bold">Envoyer de l'argent</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="simulateTransaction(event, 'envoi')">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Numéro du destinataire</label>
+                            <input type="tel" class="form-control form-control-mvola" placeholder="034 XX XXX XX" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Montant (Ar)</label>
+                            <input type="number" class="form-control form-control-mvola" placeholder="Montant en Ariary" required min="100">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Motif (optionnel)</label>
+                            <input type="text" class="form-control form-control-mvola" placeholder="Ex: Remboursement">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Code PIN</label>
+                            <input type="password" class="form-control form-control-mvola" placeholder="****" required maxlength="4">
+                        </div>
+                        <button type="submit" class="btn-mvola-primary w-100 justify-content-center border-0" onmousedown="createRipple(event)">
+                            <i class="bi bi-send-fill"></i> Confirmer l'envoi
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small class="text-muted">Ou composez <strong style="color:var(--mvola-orange)">*111*1*1#</strong> sur votre téléphone</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Retrait -->
+    <div class="modal fade" id="modalRetrait" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header modal-header-mvola" style="background:linear-gradient(135deg,#2E7D32,#4CAF50)">
+                    <div>
+                        <div class="modal-mvola-icon"><i class="bi bi-cash-stack"></i></div>
+                        <h5 class="modal-title fw-bold">Retrait d'argent</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="simulateTransaction(event, 'retrait')">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Numéro de l'agent</label>
+                            <input type="tel" class="form-control form-control-mvola" placeholder="Numéro de l'agent MVola" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Montant à retirer (Ar)</label>
+                            <input type="number" class="form-control form-control-mvola" placeholder="Montant en Ariary" required min="1000">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Code PIN</label>
+                            <input type="password" class="form-control form-control-mvola" placeholder="****" required maxlength="4">
+                        </div>
+                        <button type="submit" class="btn-mvola-primary w-100 justify-content-center border-0" style="background:linear-gradient(135deg,#2E7D32,#4CAF50)">
+                            <i class="bi bi-cash-stack"></i> Confirmer le retrait
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small class="text-muted">Ou composez <strong style="color:var(--mvola-green)">*111*1*2#</strong></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Paiement -->
+    <div class="modal fade" id="modalPaiement" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header modal-header-mvola" style="background:linear-gradient(135deg,#1565C0,#42A5F5)">
+                    <div>
+                        <div class="modal-mvola-icon"><i class="bi bi-credit-card-fill"></i></div>
+                        <h5 class="modal-title fw-bold">Paiement marchand</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="simulateTransaction(event, 'paiement')">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Numéro du marchand</label>
+                            <input type="tel" class="form-control form-control-mvola" placeholder="Numéro marchand MVola" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Référence</label>
+                            <input type="text" class="form-control form-control-mvola" placeholder="Référence de la facture">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Montant (Ar)</label>
+                            <input type="number" class="form-control form-control-mvola" placeholder="Montant en Ariary" required min="100">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Code PIN</label>
+                            <input type="password" class="form-control form-control-mvola" placeholder="****" required maxlength="4">
+                        </div>
+                        <button type="submit" class="btn-mvola-primary w-100 justify-content-center border-0" style="background:linear-gradient(135deg,#1565C0,#42A5F5)">
+                            <i class="bi bi-credit-card-fill"></i> Confirmer le paiement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Achat Crédit -->
+    <div class="modal fade" id="modalCredit" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header modal-header-mvola" style="background:linear-gradient(135deg,#7B1FA2,#AB47BC)">
+                    <div>
+                        <div class="modal-mvola-icon"><i class="bi bi-phone-fill"></i></div>
+                        <h5 class="modal-title fw-bold">Achat de crédit téléphonique</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="simulateTransaction(event, 'credit')">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Numéro à recharger</label>
+                            <input type="tel" class="form-control form-control-mvola" placeholder="034 XX XXX XX" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Opérateur</label>
+                            <select class="form-control form-control-mvola">
+                                <option>Telma</option>
+                                <option>Orange Madagascar</option>
+                                <option>Airtel Madagascar</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Montant (Ar)</label>
+                            <div class="d-flex gap-2 flex-wrap mb-2">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="setCredit(1000)">1 000</button>
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="setCredit(2000)">2 000</button>
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="setCredit(5000)">5 000</button>
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="setCredit(10000)">10 000</button>
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="setCredit(20000)">20 000</button>
+                            </div>
+                            <input type="number" class="form-control form-control-mvola" id="creditAmount" placeholder="Ou saisir un montant" required min="100">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Code PIN</label>
+                            <input type="password" class="form-control form-control-mvola" placeholder="****" required maxlength="4">
+                        </div>
+                        <button type="submit" class="btn-mvola-primary w-100 justify-content-center border-0" style="background:linear-gradient(135deg,#7B1FA2,#AB47BC)">
+                            <i class="bi bi-phone-fill"></i> Acheter le crédit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Historique -->
+    <div class="modal fade" id="modalHistorique" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-header-mvola" style="background:linear-gradient(135deg,#37474F,#607D8B)">
+                    <div>
+                        <div class="modal-mvola-icon"><i class="bi bi-clock-history"></i></div>
+                        <h5 class="modal-title fw-bold">Historique des transactions</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="historiqueBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Solde -->
+    <div class="modal fade" id="modalSolde" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header modal-header-mvola" style="background:linear-gradient(135deg,#00695C,#26A69A)">
+                    <div>
+                        <div class="modal-mvola-icon"><i class="bi bi-wallet2"></i></div>
+                        <h5 class="modal-title fw-bold">Consultation solde</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="text-muted mb-2">Votre solde MVola actuel</p>
+                    <h2 class="fw-bold" style="color:var(--mvola-dark);font-size:2.2rem" id="soldeDisplay">1 250 000 Ar</h2>
+                    <p class="text-muted mt-2" style="font-size:0.85rem">Dernière mise à jour : <span id="soldeDate"></span></p>
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">Composez <strong style="color:#00695C">*111*5#</strong> pour consulter votre solde</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    // ===================================================
+    // BASE DE DONNÉES JAVASCRIPT COMPLÈTE - MVola
+    // ===================================================
+
+    const DB = {
+        company: {
+            name: "MVola",
+            fullName: "MVola - Telma Madagascar",
+            slogan: "Votre argent, partout à Madagascar",
+            description: "Service de mobile money N°1 de Madagascar, opéré par Telma",
+            foundedYear: 2010,
+            ussdCode: "*111#",
+            website: "https://www.mvola.mg",
+            appAndroid: "https://play.google.com/store/apps/details?id=mg.telma.mvola",
+            appIOS: "https://apps.apple.com/app/mvola/id123456789",
+            regulator: "Banque Centrale de Madagascar"
+        },
+
+        contacts: [
+            { icon: "bi-telephone-fill", label: "Téléphone", value: "034 05 111 11", link: "tel:0340511111" },
+            { icon: "bi-envelope-fill", label: "Email", value: "contact@mvola.mg", link: "mailto:contact@mvola.mg" },
+            { icon: "bi-geo-alt-fill", label: "Adresse", value: "Immeuble Telma, Analakely, Antananarivo 101, Madagascar", link: "#" },
+            { icon: "bi-clock-fill", label: "Horaires", value: "Service client : 6h - 22h | USSD : 24h/24", link: "#" }
+        ],
+
+        socials: [
+            { icon: "bi-facebook", url: "#", label: "Facebook" },
+            { icon: "bi-twitter-x", url: "#", label: "Twitter" },
+            { icon: "bi-instagram", url: "#", label: "Instagram" },
+            { icon: "bi-linkedin", url: "#", label: "LinkedIn" },
+            { icon: "bi-youtube", url: "#", label: "YouTube" },
+            { icon: "bi-tiktok", url: "#", label: "TikTok" }
+        ],
+
+        services: [
+            { icon: "bi-send-fill", title: "Envoi d'argent", description: "Envoyez de l'argent instantanément à n'importe quel numéro Telma, Orange ou Airtel à Madagascar.", ussd: "*111*1*1#", color: "#FF6B00" },
+            { icon: "bi-download", title: "Réception d'argent", description: "Recevez de l'argent sur votre compte MVola depuis n'importe quel utilisateur mobile money.", ussd: "*111*5#", color: "#2E7D32" },
+            { icon: "bi-cash-stack", title: "Retrait d'argent", description: "Retirez votre argent chez plus de 25 000 agents MVola répartis dans tout Madagascar.", ussd: "*111*1*2#", color: "#1565C0" },
+            { icon: "bi-credit-card-fill", title: "Paiement marchand", description: "Payez vos achats chez les marchands partenaires MVola sans espèces et en toute sécurité.", ussd: "*111*1*3#", color: "#7B1FA2" },
+            { icon: "bi-receipt", title: "Paiement de factures", description: "Réglez vos factures JIRAMA (eau et électricité), Canal+, StarTimes et bien d'autres.", ussd: "*111*2#", color: "#C62828" },
+            { icon: "bi-phone-fill", title: "Achat de crédit", description: "Rechargez votre crédit téléphonique ou celui de vos proches sur tous les opérateurs.", ussd: "*111*3#", color: "#E65100" },
+            { icon: "bi-piggy-bank-fill", title: "Épargne MVola", description: "Épargnez facilement depuis votre téléphone et gagnez des intérêts sur votre épargne.", ussd: "*111*4#", color: "#00695C" },
+            { icon: "bi-globe", title: "Transfert international", description: "Envoyez et recevez de l'argent depuis et vers l'étranger via nos partenaires internationaux.", ussd: "*111*6#", color: "#283593" },
+            { icon: "bi-building", title: "MVola Business", description: "Solutions de paiement pour les entreprises : collecte, versement de salaire, API de paiement.", ussd: "—", color: "#4E342E" }
+        ],
+
+        mvolaButtons: [
+            { icon: "bi-send-fill", title: "Envoyer de l'argent", description: "Vers MVola ou autres réseaux", ussd: "*111*1*1#", color: "#FF6B00", bgColor: "rgba(255,107,0,0.2)", modal: "modalEnvoi" },
+            { icon: "bi-cash-stack", title: "Retrait agent", description: "Retirer chez un agent MVola", ussd: "*111*1*2#", color: "#2E7D32", bgColor: "rgba(46,125,50,0.2)", modal: "modalRetrait" },
+            { icon: "bi-credit-card-fill", title: "Payer un marchand", description: "Paiement chez les partenaires", ussd: "*111*1*3#", color: "#1565C0", bgColor: "rgba(21,101,192,0.2)", modal: "modalPaiement" },
+            { icon: "bi-phone-fill", title: "Acheter du crédit", description: "Telma, Orange, Airtel", ussd: "*111*3#", color: "#7B1FA2", bgColor: "rgba(123,31,162,0.2)", modal: "modalCredit" },
+            { icon: "bi-receipt", title: "Payer une facture", description: "JIRAMA, Canal+, StarTimes...", ussd: "*111*2#", color: "#C62828", bgColor: "rgba(198,40,40,0.2)", modal: "modalPaiement" },
+            { icon: "bi-wallet2", title: "Consulter le solde", description: "Voir le solde disponible", ussd: "*111*5#", color: "#00695C", bgColor: "rgba(0,105,92,0.2)", modal: "modalSolde" },
+            { icon: "bi-clock-history", title: "Historique", description: "Voir les dernières transactions", ussd: "*111*5*2#", color: "#37474F", bgColor: "rgba(55,71,79,0.2)", modal: "modalHistorique" },
+            { icon: "bi-person-plus-fill", title: "Inscription MVola", description: "Créer un compte MVola", ussd: "*111*0#", color: "#E65100", bgColor: "rgba(230,81,0,0.2)", modal: null },
+            { icon: "bi-shield-lock-fill", title: "Changer le PIN", description: "Modifier votre code secret", ussd: "*111*5*1#", color: "#AD1457", bgColor: "rgba(173,20,87,0.2)", modal: null },
+            { icon: "bi-piggy-bank-fill", title: "Épargne", description: "Gérer votre épargne MVola", ussd: "*111*4#", color: "#00838F", bgColor: "rgba(0,131,143,0.2)", modal: null },
+            { icon: "bi-globe", title: "Transfert international", description: "Envoyer/recevoir de l'étranger", ussd: "*111*6#", color: "#283593", bgColor: "rgba(40,53,147,0.2)", modal: null },
+            { icon: "bi-qr-code-scan", title: "Payer par QR Code", description: "Scanner et payer instantanément", ussd: "App MVola", color: "#4527A0", bgColor: "rgba(69,39,160,0.2)", modal: null }
+        ],
+
+        steps: [
+            { number: "1", title: "Inscrivez-vous", description: "Rendez-vous chez un agent MVola avec votre CIN ou composez *111*0# pour créer votre compte.", icon: "bi-person-plus-fill" },
+            { number: "2", title: "Déposez de l'argent", description: "Effectuez un premier dépôt chez un agent MVola près de chez vous pour alimenter votre compte.", icon: "bi-cash-coin" },
+            { number: "3", title: "Effectuez vos opérations", description: "Envoyez, recevez, payez via l'application MVola ou les codes USSD *111# depuis votre téléphone.", icon: "bi-arrow-left-right" },
+            { number: "4", title: "Retirez quand vous voulez", description: "Retirez votre argent à tout moment chez nos 25 000+ agents MVola dans tout Madagascar.", icon: "bi-building" }
+        ],
+
+        tarifs: [
+            { range: "100 - 5 000", mvola: "50 Ar", autres: "150 Ar", retrait: "100 Ar", paiement: "Gratuit" },
+            { range: "5 001 - 25 000", mvola: "100 Ar", autres: "300 Ar", retrait: "200 Ar", paiement: "Gratuit" },
+            { range: "25 001 - 100 000", mvola: "200 Ar", autres: "600 Ar", retrait: "400 Ar", paiement: "Gratuit" },
+            { range: "100 001 - 300 000", mvola: "500 Ar", autres: "1 500 Ar", retrait: "1 000 Ar", paiement: "Gratuit" },
+            { range: "300 001 - 1 000 000", mvola: "1 500 Ar", autres: "4 000 Ar", retrait: "2 500 Ar", paiement: "Gratuit" },
+            { range: "1 000 001 - 3 000 000", mvola: "3 000 Ar", autres: "8 000 Ar", retrait: "5 000 Ar", paiement: "Gratuit" },
+            { range: "3 000 001 - 10 000 000", mvola: "5 000 Ar", autres: "15 000 Ar", retrait: "8 000 Ar", paiement: "Gratuit" }
+        ],
+
+        testimonials: [
+            { name: "Ranaivo Jean", role: "Commerçant, Antsirabe", text: "MVola a transformé mon business ! Je reçois les paiements de mes clients directement sur mon téléphone. Plus besoin de gérer autant d'espèces.", avatar: "RJ", stars: 5 },
+            { name: "Rakoto Hery", role: "Étudiant, Antananarivo", text: "Mes parents m'envoient de l'argent depuis Mahajanga en quelques secondes. C'est rapide, sécurisé et les frais sont très abordables.", avatar: "RH", stars: 5 },
+            { name: "Rasoa Mialy", role: "Enseignante, Fianarantsoa", text: "Je paie mes factures JIRAMA et mes recharges téléphoniques sans me déplacer. MVola me fait gagner un temps précieux !", avatar: "RM", stars: 5 },
+            { name: "Andry Nirina", role: "Chauffeur, Toamasina", text: "Grâce à MVola, je peux envoyer de l'argent à ma famille à la campagne même s'il n'y a pas de banque près de chez eux.", avatar: "AN", stars: 4 },
+            { name: "Fara Volatiana", role: "Entrepreneure, Nosy Be", text: "MVola Business m'a permis de digitaliser les paiements de mon restaurant. Les touristes adorent payer par MVola !", avatar: "FV", stars: 5 },
+            { name: "Solo Haingo", role: "Agriculteur, Ambositra", text: "Même dans notre village reculé, il y a un agent MVola. Je peux recevoir les paiements de mes récoltes en toute sécurité.", avatar: "SH", stars: 4 }
+        ],
+
+        faq: [
+            { question: "Comment créer un compte MVola ?", answer: "Pour créer un compte MVola, rendez-vous chez l'agent MVola le plus proche avec votre pièce d'identité (CIN ou passeport). Vous pouvez aussi composer *111*0# depuis votre ligne Telma. L'inscription est gratuite et immédiate." },
+            { question: "Quel est le montant maximum que je peux envoyer ?", answer: "Le montant maximum par transaction est de 10 000 000 Ar. Le plafond mensuel est de 20 000 000 Ar pour les comptes standards. Pour augmenter vos plafonds, rendez-vous dans une agence Telma avec vos justificatifs." },
+            { question: "Les frais de paiement marchand sont-ils gratuits ?", answer: "Oui ! Les paiements chez les marchands partenaires MVola sont totalement gratuits pour l'acheteur. C'est l'un des grands avantages de MVola pour encourager les paiements digitaux." },
+            { question: "Comment retrouver mon code PIN oublié ?", answer: "En cas d'oubli de votre code PIN, rendez-vous chez un agent MVola ou dans une agence Telma avec votre pièce d'identité. Un nouveau PIN temporaire vous sera attribué. Vous pouvez aussi appeler le 034 05 111 11." },
+            { question: "Peut-on envoyer de l'argent vers Orange ou Airtel ?", answer: "Oui, MVola permet les transferts interopérables vers Orange Money et Airtel Money. Les frais sont légèrement plus élevés que les transferts entre comptes MVola, mais le service est disponible 24h/24." },
+            { question: "MVola est-il sécurisé ?", answer: "Absolument ! MVola utilise un système de chiffrement de niveau bancaire. Chaque transaction est protégée par votre code PIN personnel. Le service est régulé par la Banque Centrale de Madagascar." },
+            { question: "Comment devenir agent MVola ?", answer: "Pour devenir agent MVola, vous devez avoir un commerce fixe, disposer d'un fonds de roulement minimum, et fournir les documents requis (registre de commerce, CIN, etc.). Contactez le service commercial au 034 05 111 11." },
+            { question: "Puis-je utiliser MVola à l'étranger ?", answer: "MVola propose des services de transfert international avec des partenaires comme Western Union, MoneyGram, et WorldRemit. Vos proches à l'étranger peuvent vous envoyer de l'argent directement sur votre compte MVola." }
+        ],
+
+        transactions: [
+            { type: "envoi", dest: "034 12 345 67", amount: -50000, date: "2024-12-15 14:30", status: "success", ref: "TXN2024121500001" },
+            { type: "reception", dest: "034 98 765 43", amount: 150000, date: "2024-12-15 10:15", status: "success", ref: "TXN2024121500002" },
+            { type: "paiement", dest: "JIRAMA - Facture", amount: -85000, date: "2024-12-14 16:45", status: "success", ref: "TXN2024121400001" },
+            { type: "credit", dest: "034 12 345 67", amount: -5000, date: "2024-12-14 09:20", status: "success", ref: "TXN2024121400002" },
+            { type: "retrait", dest: "Agent #2456", amount: -200000, date: "2024-12-13 11:30", status: "success", ref: "TXN2024121300001" },
+            { type: "reception", dest: "Western Union", amount: 500000, date: "2024-12-12 15:00", status: "success", ref: "TXN2024121200001" },
+            { type: "envoi", dest: "032 45 678 90", amount: -75000, date: "2024-12-11 08:45", status: "success", ref: "TXN2024121100001" },
+            { type: "paiement", dest: "Canal+ - Abonnement", amount: -45000, date: "2024-12-10 14:20", status: "success", ref: "TXN2024121000001" },
+            { type: "depot", dest: "Agent #1823", amount: 1000000, date: "2024-12-09 10:00", status: "success", ref: "TXN2024120900001" },
+            { type: "credit", dest: "033 11 222 33", amount: -10000, date: "2024-12-08 17:30", status: "success", ref: "TXN2024120800001" }
+        ],
+
+        userBalance: 1250000,
+
+        stats: { users: 5000000, agents: 25000, availability: 99, dailyTransactions: 2000000 }
+    };
+
+    // ===================================================
+    // WELCOME SCREEN
+    // ===================================================
+
+    function createWelcomeFloatingIcons() {
+        const container = document.getElementById('welcomeFloatingIcons');
+        const icons = ['bi-send-fill', 'bi-cash-stack', 'bi-credit-card-fill', 'bi-phone-fill',
+                       'bi-receipt', 'bi-piggy-bank-fill', 'bi-globe', 'bi-wallet2',
+                       'bi-shield-lock-fill', 'bi-qr-code-scan', 'bi-currency-exchange', 'bi-bank'];
+        for (let i = 0; i < 20; i++) {
+            const icon = document.createElement('i');
+            icon.className = `bi ${icons[i % icons.length]} welcome-float-icon`;
+            icon.style.left = Math.random() * 100 + '%';
+            icon.style.animationDuration = (Math.random() * 15 + 10) + 's';
+            icon.style.animationDelay = (Math.random() * 10) + 's';
+            icon.style.fontSize = (Math.random() * 2 + 1.5) + 'rem';
+            container.appendChild(icon);
+        }
+    }
+
+    function enterSite() {
+        const welcome = document.getElementById('welcomeScreen');
+        welcome.classList.add('hide-welcome');
+        document.body.style.overflow = 'auto';
+        setTimeout(() => {
+            welcome.style.display = 'none';
+            // Trigger hero animations
+            document.querySelectorAll('.hero-content .stagger-children').forEach(el => el.classList.add('visible'));
+            document.querySelectorAll('.hero-content .blur-in').forEach(el => el.classList.add('visible'));
+            animateCounters();
+        }, 1200);
+    }
+
+    // Auto enter after 15 seconds
+    setTimeout(() => {
+        const welcome = document.getElementById('welcomeScreen');
+        if (welcome && !welcome.classList.contains('hide-welcome')) {
+            enterSite();
+        }
+    }, 15000);
+
+    // ===================================================
+    // RENDER FUNCTIONS
+    // ===================================================
+
+    function renderServices() {
+        const grid = document.getElementById('servicesGrid');
+        grid.innerHTML = DB.services.map((s, i) => `
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card tilt-card fade-up" style="transition-delay:${i * 0.1}s" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+                    <div class="service-icon" style="background:linear-gradient(135deg,${s.color},${s.color}dd)">
+                        <i class="${s.icon}"></i>
+                    </div>
+                    <h5 class="service-title">${s.title}</h5>
+                    <p class="service-desc">${s.description}</p>
+                    <span class="service-code">${s.ussd}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderMvolaButtons() {
+        const grid = document.getElementById('mvolaButtonsGrid');
+        grid.innerHTML = DB.mvolaButtons.map((b, i) => `
+            <div class="col-lg-3 col-md-4 col-6">
+                <div class="mvola-btn-card scale-in" style="transition-delay:${i * 0.08}s"
+                     ${b.modal ? `onclick="openModal('${b.modal}')"` : `onclick="showToast('${b.title}', 'Composez ${b.ussd} sur votre téléphone')"`}>
+                    <div class="mvola-btn-icon" style="background:${b.bgColor};color:${b.color}">
+                        <i class="${b.icon}"></i>
+                    </div>
+                    <div class="mvola-btn-title">${b.title}</div>
+                    <div class="mvola-btn-desc">${b.description}</div>
+                    <span class="mvola-btn-ussd">${b.ussd}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderSteps() {
+        const grid = document.getElementById('stepsGrid');
+        grid.innerHTML = DB.steps.map((s, i) => `
+            <div class="col-lg-3 col-md-6">
+                <div class="step-card fade-up" style="transition-delay:${i * 0.15}s">
+                    ${i < DB.steps.length - 1 ? '<div class="step-connector d-none d-lg-block"></div>' : ''}
+                    <div class="step-number">${s.number}</div>
+                    <h5 class="step-title">${s.title}</h5>
+                    <p class="step-desc">${s.description}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderTarifs() {
+        const tbody = document.getElementById('tarifBody');
+        tbody.innerHTML = DB.tarifs.map(t => `
+            <tr>
+                <td class="fw-semibold">${t.range}</td>
+                <td><span class="badge bg-warning text-dark rounded-pill px-3">${t.mvola}</span></td>
+                <td>${t.autres}</td>
+                <td>${t.retrait}</td>
+                <td><span class="badge bg-success rounded-pill px-3">${t.paiement}</span></td>
+            </tr>
+        `).join('');
+    }
+
+    function renderTestimonials() {
+        const grid = document.getElementById('testimonialsGrid');
+        grid.innerHTML = DB.testimonials.map((t, i) => `
+            <div class="col-lg-4 col-md-6">
+                <div class="testimonial-card fade-up" style="transition-delay:${i * 0.1}s">
+                    <div class="testimonial-quote"><i class="bi bi-quote"></i></div>
+                    <div class="testimonial-stars">
+                        ${'<i class="bi bi-star-fill"></i> '.repeat(t.stars)}${t.stars < 5 ? '<i class="bi bi-star"></i> '.repeat(5 - t.stars) : ''}
+                    </div>
+                    <p class="testimonial-text">"${t.text}"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">${t.avatar}</div>
+                        <div>
+                            <div class="testimonial-name">${t.name}</div>
+                            <div class="testimonial-role">${t.role}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderFAQ() {
+        const container = document.getElementById('faqContainer');
+        container.innerHTML = DB.faq.map((f, i) => `
+            <div class="faq-item ${i === 0 ? 'active' : ''}" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    <span>${f.question}</span>
+                    <i class="bi bi-chevron-down"></i>
+                </div>
+                <div class="faq-answer">${f.answer}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderContacts() {
+        const container = document.getElementById('contactInfo');
+        container.innerHTML = DB.contacts.map(c => `
+            <div class="contact-info-item">
+                <div class="contact-icon"><i class="${c.icon}"></i></div>
+                <div>
+                    <div class="contact-label">${c.label}</div>
+                    <div class="contact-value">${c.value}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderSocials() {
+        const html = DB.socials.map(s => `
+            <a href="${s.url}" title="${s.label}"><i class="${s.icon}"></i></a>
+        `).join('');
+        document.getElementById('socialLinks').innerHTML = html;
+        document.getElementById('footerSocial').innerHTML = html;
+    }
+
+    function renderHistorique() {
+        const body = document.getElementById('historiqueBody');
+        const typeConfig = {
+            envoi: { icon: 'bi-send-fill', bg: '#FF6B00', label: 'Envoi' },
+            reception: { icon: 'bi-download', bg: '#2E7D32', label: 'Réception' },
+            paiement: { icon: 'bi-credit-card-fill', bg: '#1565C0', label: 'Paiement' },
+            credit: { icon: 'bi-phone-fill', bg: '#7B1FA2', label: 'Achat crédit' },
+            retrait: { icon: 'bi-cash-stack', bg: '#C62828', label: 'Retrait' },
+            depot: { icon: 'bi-bank', bg: '#00695C', label: 'Dépôt' }
+        };
+        body.innerHTML = DB.transactions.map(t => {
+            const cfg = typeConfig[t.type] || typeConfig.envoi;
+            const isPositive = t.amount > 0;
+            return `
+                <div class="transaction-item">
+                    <div class="transaction-icon-sm" style="background:${cfg.bg}">
+                        <i class="${cfg.icon}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold" style="font-size:0.9rem">${cfg.label}</div>
+                        <div class="text-muted" style="font-size:0.78rem">${t.dest} · ${t.date}</div>
+                        <div class="text-muted" style="font-size:0.72rem">Réf: ${t.ref}</div>
+                    </div>
+                    <div class="transaction-amount ${isPositive ? 'text-credit' : 'text-debit'}">
+                        ${isPositive ? '+' : ''}${formatMoney(t.amount)} Ar
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ===================================================
+    // UTILITIES
+    // ===================================================
+
+    function formatMoney(amount) {
+        return Math.abs(amount).toLocaleString('fr-FR');
+    }
+
+    function openModal(modalId) {
+        if (modalId === 'modalHistorique') renderHistorique();
+        if (modalId === 'modalSolde') {
+            document.getElementById('soldeDisplay').textContent = formatMoney(DB.userBalance) + ' Ar';
+            document.getElementById('soldeDate').textContent = new Date().toLocaleString('fr-FR');
+        }
+        const modal = new bootstrap.Modal(document.getElementById(modalId));
+        modal.show();
+    }
+
+    function toggleFAQ(item) {
+        const wasActive = item.classList.contains('active');
+        document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('active'));
+        if (!wasActive) item.classList.add('active');
+    }
+
+    function showToast(title, message) {
+        const toast = document.getElementById('mvolaToast');
+        document.getElementById('toastTitle').textContent = title;
+        document.getElementById('toastMessage').textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function setCredit(amount) {
+        document.getElementById('creditAmount').value = amount;
+    }
+
+    function calculateFees() {
+        const amount = parseInt(document.getElementById('simAmount').value) || 0;
+        const type = document.getElementById('simType').value;
+        const result = document.getElementById('simResult');
+        if (amount < 100) { result.style.display = 'none'; return; }
+        result.style.display = 'block';
+        let fee = 0;
+        const rates = {
+            mvola: [[5000,50],[25000,100],[100000,200],[300000,500],[1000000,1500],[3000000,3000],[10000000,5000]],
+            autres: [[5000,150],[25000,300],[100000,600],[300000,1500],[1000000,4000],[3000000,8000],[10000000,15000]],
+            retrait: [[5000,100],[25000,200],[100000,400],[300000,1000],[1000000,2500],[3000000,5000],[10000000,8000]],
+            paiement: []
+        };
+        if (type !== 'paiement') {
+            for (const [max, f] of rates[type]) {
+                if (amount <= max) { fee = f; break; }
+            }
+            if (fee === 0 && rates[type].length > 0) fee = rates[type][rates[type].length - 1][1];
+        }
+        document.getElementById('resAmount').textContent = formatMoney(amount) + ' Ar';
+        document.getElementById('resFees').textContent = formatMoney(fee) + ' Ar';
+        document.getElementById('resTotal').textContent = formatMoney(amount + fee) + ' Ar';
+    }
+
+    function simulateTransaction(event, type) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Traitement en cours...';
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Succès !';
+            btn.style.background = 'linear-gradient(135deg, #2E7D32, #4CAF50)';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                btn.style.background = '';
+                const modal = bootstrap.Modal.getInstance(form.closest('.modal'));
+                if (modal) modal.hide();
+                form.reset();
+                const messages = {
+                    envoi: "Votre transfert a été effectué avec succès !",
+                    retrait: "Votre demande de retrait a été traitée !",
+                    paiement: "Votre paiement a été confirmé !",
+                    credit: "Le crédit a été envoyé avec succès !"
+                };
+                showToast('Transaction réussie ✅', messages[type] || 'Opération effectuée !');
+            }, 1000);
+        }, 2000);
+    }
+
+    function handleContactForm(event) {
+        event.preventDefault();
+        const btn = event.target.querySelector('button[type="submit"]');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Envoi en cours...';
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Message envoyé !';
+            btn.style.background = 'linear-gradient(135deg, #2E7D32, #4CAF50)';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                btn.style.background = '';
+                event.target.reset();
+                showToast('Message envoyé ✅', 'Nous vous répondrons dans les plus brefs délais.');
+            }, 1500);
+        }, 1500);
+    }
+
+    // Copy git commands
+    function copyGit(btn, id) {
+        const el = document.getElementById(id);
+        const commands = [...el.querySelectorAll('.git-command')].map(c => c.textContent.trim()).join('\n');
+        navigator.clipboard.writeText(commands).then(() => {
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg"></i> Copié !';
+            setTimeout(() => btn.innerHTML = original, 2000);
+        });
+    }
+
+    // ===================================================
+    // DYNAMIC ANIMATIONS
+    // ===================================================
+
+    // Ripple effect on buttons
+    function createRipple(event) {
+        const button = event.currentTarget;
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (event.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (event.clientY - rect.top - size / 2) + 'px';
+        button.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+    }
+
+    // Card tilt effect (3D)
+    function tiltCard(e, card) {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 15;
+        const rotateY = (centerX - x) / 15;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+    }
+    function resetTilt(card) {
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+    }
+
+    // Particles in Hero
+    function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 35; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 15 + 5;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = Math.random() * 15 + 10 + 's';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            if (Math.random() > 0.5) particle.style.background = 'var(--mvola-yellow)';
+            container.appendChild(particle);
+        }
+    }
+
+    // Animated counters with easing
+    function animateCounters() {
+        document.querySelectorAll('.counter-value').forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            const duration = 2500;
+            let startTime = null;
+
+            function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                const easedProgress = easeOutQuart(progress);
+                const current = Math.floor(target * easedProgress);
+
+                if (target >= 1000000) {
+                    counter.textContent = (current / 1000000).toFixed(1) + 'M+';
+                } else if (target >= 1000) {
+                    counter.textContent = Math.floor(current / 1000) + 'K+';
+                } else {
+                    counter.textContent = current + '%';
+                }
+
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        });
+    }
+
+    // Scroll progress bar
+    function updateScrollProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        document.getElementById('scrollProgress').style.width = progress + '%';
+    }
+
+    // Cursor trail (desktop only)
+    function initCursorTrail() {
+        if (window.innerWidth < 992) return;
+        const dot = document.getElementById('cursorDot');
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            dot.style.left = mouseX + 'px';
+            dot.style.top = mouseY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Scale cursor on interactive elements
+        document.querySelectorAll('a, button, .mvola-btn-card, .service-card, .faq-item').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                dot.style.transform = 'scale(3)';
+                dot.style.opacity = '0.4';
+            });
+            el.addEventListener('mouseleave', () => {
+                dot.style.transform = 'scale(1)';
+                dot.style.opacity = '0.7';
+            });
+        });
+    }
+
+    // Scroll animations with section reveal
+    function initScrollAnimations() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    if (entry.target.classList.contains('section-reveal')) {
+                        entry.target.classList.add('revealed');
+                    }
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-up, .fade-left, .fade-right, .scale-in, .rotate-in, .blur-in, .stagger-children, .section-reveal').forEach(el => {
+            observer.observe(el);
+        });
+    }
+
+    // Navbar effects
+    function initNavbarScroll() {
+        const nav = document.getElementById('mainNav');
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+            if (window.scrollY > 500) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+            updateScrollProgress();
+        });
+    }
+
+    // Active nav link on scroll
+    function initActiveNavLink() {
+        const sections = document.querySelectorAll('section[id]');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    }
+
+    // Smooth scroll
+    function initSmoothScroll() {
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offset = 80;
+                    const targetPosition = target.offsetTop - offset;
+                    window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+                    const navCollapse = document.getElementById('navbarNav');
+                    if (navCollapse.classList.contains('show')) {
+                        new bootstrap.Collapse(navCollapse).hide();
+                    }
+                }
+            });
+        });
+    }
+
+    // Parallax effect for phone mockup
+    function initParallax() {
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const phone = document.querySelector('.phone-mockup');
+            if (phone && scrolled < window.innerHeight) {
+                phone.style.transform = `translateY(${scrolled * 0.15}px)`;
+            }
+        });
+    }
+
+    // Typewriter effect for welcome
+    function typeWriter(element, text, speed = 50) {
+        let i = 0;
+        element.textContent = '';
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            }
+        }
+        type();
+    }
+
+    // ===================================================
+    // INITIALIZATION
+    // ===================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Lock scroll on welcome screen
+        document.body.style.overflow = 'hidden';
+
+        // Welcome screen
+        createWelcomeFloatingIcons();
+
+        // Render from database
+        renderServices();
+        renderMvolaButtons();
+        renderSteps();
+        renderTarifs();
+        renderTestimonials();
+        renderFAQ();
+        renderContacts();
+        renderSocials();
+
+        // Animations
+        createParticles();
+        initScrollAnimations();
+        initNavbarScroll();
+        initActiveNavLink();
+        initSmoothScroll();
+        initParallax();
+
+        // Cursor trail (delayed to let elements render)
+        setTimeout(initCursorTrail, 2000);
+
+        // Keyboard shortcut: Enter or Space to skip welcome
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && document.getElementById('welcomeScreen').style.display !== 'none') {
+                enterSite();
+            }
+        });
+    });
+    </script>
+</body>
+</html>
